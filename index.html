@@ -179,6 +179,7 @@ footer { border-radius: var(--r-lg); padding: 18px 24px; color: var(--ink-2); fo
 .opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 128px } .opts i { height: 14px; border-radius: 4px; background: var(--w4); box-shadow: inset 0 0 0 1px var(--hair) }
 .target { border: 0; padding: 0; cursor: pointer; background: none; position: absolute; display: grid; place-items: center }
 .target b { display: block; border-radius: 50%; background: var(--me) }
+.stage:has([data-hit]), .stage:has([data-h]) { cursor: pointer; touch-action: manipulation }
 .hit { position: absolute; inset: 0; border-radius: 50%; outline: 1px dashed var(--ink-3) }
 .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rot .7s linear infinite }
 @keyframes rot { to { transform: rotate(360deg) } }
@@ -189,7 +190,9 @@ footer { border-radius: var(--r-lg); padding: 18px 24px; color: var(--ink-2); fo
 @keyframes fly { to { transform: translateX(64px) } }
 @keyframes windfly { 0% { transform: none } 30% { transform: translateX(-14px) rotate(-8deg) } 100% { transform: translateX(64px) } }
 .play .an-b { animation: fly .6s ease-in both } .play .an-a { animation: windfly .8s cubic-bezier(.5,-.4,.3,1) both }
-.play .st-a i:not(:first-child) { opacity: .25; transform: scale(.92) } .play .st-a i:first-child { transform: scale(1.12); background: var(--me) }
+@keyframes dimout { 0% { opacity: 1; transform: none } 30%, 100% { opacity: .25; transform: scale(.92) } }
+@keyframes liftup { 0% { transform: none } 30%, 100% { transform: scale(1.14); background: var(--me) } }
+.play .st-a i:not(:first-child) { animation: dimout 1.5s ease both } .play .st-a i:first-child { animation: liftup 1.5s cubic-bezier(.2,.9,.3,1.2) both }
 @keyframes keys { 0% { transform: translate(-50px, 20px) } 50% { transform: translate(0, -24px) } 100% { transform: translate(50px, 20px) } }
 .play .po-b { animation: keys 1.2s steps(2, jump-none) both } .play .po-a { animation: keys 1.2s ease-in-out both }
 @keyframes panel { from { transform: translateX(-90px) } to { transform: none } }
@@ -229,7 +232,7 @@ footer { border-radius: var(--r-lg); padding: 18px 24px; color: var(--ink-2); fo
     <div>
       <div class="eyebrow">UX and motion, 20 entries</div>
       <h1>Small moves that make an interface <em>feel right</em></h1>
-      <p>Twelve animation principles and eight laws of UX, each as a live before and after. Press replay to watch the difference, then copy the rule or the CSS. Credit for the ideas goes to Disney's animators, Jon Yablonski's Laws of UX, Raphael Salaja and Emil Kowalski.</p>
+      <p>Twelve animation principles and eight laws of UX, each as a live before and after. They loop while on screen; press replay to restart, then copy the rule or the CSS. Credit for the ideas goes to Disney's animators, Jon Yablonski's Laws of UX, Raphael Salaja and Emil Kowalski.</p>
     </div>
     <ol class="toc" id="toc"></ol>
   </section>
@@ -276,16 +279,23 @@ const U = [
     wire(el) { const c = $("[data-tilt]", el), s = c.closest(".stage"); s.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `rotateY(${x * 40}deg) rotateX(${-y * 30}deg)`; }); s.addEventListener("pointerleave", () => c.style.transform = "rotateY(-18deg) rotateX(8deg)"); c.style.transform = "rotateY(-18deg) rotateX(8deg)"; },
     rule: "perspective: 700px; transform: rotateY(-18deg)" },
   { name: "Appeal", g: "Motion", what: "The sum of every detail, done with care.",
-    b: `<button class="mini flat" type="button">Done</button>`, a: `<button class="mini" type="button" style="box-shadow:0 6px 14px -6px var(--shadow)">${CHECK} Done</button>`, rule: "Real radius, an icon, a shadow, a hover state. Every one." },
+    b: `<button class="mini flat" type="button" data-plain>Done</button>`, a: `<button class="mini" type="button" data-nice style="box-shadow:0 6px 14px -6px var(--shadow);transition:transform .15s">${CHECK} Done</button>`,
+    wire(el) { $("[data-plain]", el).onclick = (e) => { e.currentTarget.textContent = "Saved."; setTimeout(() => e.target.textContent = "Done", 1200); };
+      $("[data-nice]", el).onclick = (e) => { const b = e.currentTarget; b.animate([{ transform: "scale(.92)" }, { transform: "scale(1.06)" }, { transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.3)" }); b.innerHTML = `${CHECK} Saved`; toast("Saved"); setTimeout(() => b.innerHTML = `${CHECK} Done`, 1400); }; }, rule: "Real radius, an icon, a shadow, a hover state. Every one." },
   { name: "Fitts's law", g: "UX", what: "Bigger, closer targets are faster to hit.",
-    b: `<button class="target" style="right:12px;top:12px;width:14px;height:14px" data-hit aria-label="Small far target"><b style="width:14px;height:14px"></b></button><span class="cap" data-c>tap the dot</span>`,
-    a: `<button class="target" style="left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px" data-hit aria-label="Big near target"><b style="width:44px;height:44px"></b></button><span class="cap" data-c>tap the dot</span>`,
-    wire(el) { el.querySelectorAll(".stage").forEach((s) => { const t0 = { v: performance.now() }; s.addEventListener("pointerenter", () => t0.v = performance.now()); $("[data-hit]", s).onclick = () => { $("[data-c]", s).textContent = `${Math.round(performance.now() - t0.v)} ms from entering`; }; }); },
+    b: `<button class="target" style="right:12px;top:12px;width:14px;height:14px" data-hit aria-label="Small far target"><b style="width:14px;height:14px"></b></button><span class="cap" data-c>tap here, then the dot</span>`,
+    a: `<button class="target" style="left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px" data-hit aria-label="Big near target"><b style="width:44px;height:44px"></b></button><span class="cap" data-c>tap here, then the dot</span>`,
+    wire(el) { el.querySelectorAll(".stage").forEach((s) => { let t0 = 0; const cap = $("[data-c]", s);
+      // Works for touch and mouse: a tap on the empty stage starts the clock, the dot stops it.
+      s.addEventListener("click", (e) => { if (e.target.closest("[data-hit]")) return; t0 = performance.now(); cap.textContent = "now hit the dot"; });
+      $("[data-hit]", s).onclick = () => { cap.textContent = t0 ? `${Math.round(performance.now() - t0)} ms. Tap here to retry` : "tap the empty space first"; t0 = 0; }; }); },
     rule: "Primary actions big and near the thumb or cursor" },
   { name: "Bigger hit areas", g: "UX", what: "The clickable area can be bigger than it looks.",
-    b: `<button class="target" style="width:20px;height:20px" data-h aria-label="Like, small hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit" hidden></span></button><span class="cap">hit area 20 x 20</span>`,
-    a: `<button class="target" style="width:48px;height:48px" data-h aria-label="Like, big hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit" hidden></span></button><span class="cap">hit area 48 x 48</span>`,
-    wire(el) { el.querySelectorAll("[data-h]").forEach((b) => { b.onpointerenter = () => $(".hit", b).hidden = false; b.onpointerleave = () => $(".hit", b).hidden = true; b.onclick = () => toast("Hit"); }); },
+    b: `<button class="target" style="width:20px;height:20px" data-h aria-label="Like, small hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit"></span></button><span class="cap" data-c>hit area 20 x 20</span>`,
+    a: `<button class="target" style="width:48px;height:48px" data-h aria-label="Like, big hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit"></span></button><span class="cap" data-c>hit area 48 x 48</span>`,
+    wire(el) { el.querySelectorAll(".stage").forEach((s) => { const cap = $("[data-c]", s), base = cap.textContent; let hits = 0, misses = 0;
+      // The dashed ring is the real hit area. Taps inside count, taps outside miss.
+      s.addEventListener("click", (e) => { e.target.closest("[data-h]") ? hits++ : misses++; cap.innerHTML = `${base}: <span class="ok">${hits} hit</span>, <span class="bad">${misses} missed</span>`; }); }); },
     rule: "Icon 20px, padding to 44px or more. ::before { inset: -12px }" },
   { name: "Hick's law", g: "UX", what: "More choices mean slower decisions.",
     b: `<div class="opts">${"<i></i>".repeat(16)}</div><span class="cap">16 choices at once</span>`, a: `<div class="menu"><div>Recommended</div><div>Basic</div><div>More options</div></div><span class="cap">3, the rest tucked away</span>`, rule: "Show the likely choice first; hide the rest behind one step" },
@@ -310,6 +320,7 @@ const U = [
     b: `<div class="menu fq-b"><div>New file</div><div>Open recent</div><div>Settings</div></div><span class="cap">slides in every time</span>`, a: `<div class="menu"><div>New file</div><div>Open recent</div><div>Settings</div></div><span class="cap">just appears</span>`, play: 1, rule: "Command menus and shortcuts: no animation. Rare moments: celebrate." },
 ];
 
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const grid = $("#grid");
 U.forEach((u, i) => {
   const id = "u-" + u.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -319,7 +330,14 @@ U.forEach((u, i) => {
     <div class="ba"><div class="stage before">${u.b}</div><div class="stage after">${u.a}</div></div>
     <div class="rowbtn"><code class="rule">${u.rule}</code>${u.play ? '<button class="btn sm" type="button" data-r>Replay</button>' : ""}</div>`;
   grid.append(el);
-  if (u.play) { const go = () => el.querySelectorAll(".stage").forEach((s) => { s.classList.remove("play"); void s.offsetWidth; s.classList.add("play"); }); $("[data-r]", el).onclick = go; new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { go(); o.disconnect(); } }, { threshold: .6 }).observe(el); }
+  if (u.play) {
+    // Loop while the card is on screen: play, hold the end pose, play again. Reduced motion plays once on tap only.
+    const go = () => el.querySelectorAll(".stage").forEach((s) => { s.classList.remove("play"); void s.offsetWidth; s.classList.add("play"); });
+    let timer = null;
+    const loop = (on) => { clearInterval(timer); timer = on && !REDUCED ? setInterval(go, u.loop || 1700) : null; };
+    $("[data-r]", el).onclick = () => { go(); loop(true); };
+    new IntersectionObserver(([e]) => { if (e.isIntersecting) { go(); loop(true); } else loop(false); }, { threshold: .35 }).observe(el);
+  }
   u.wire?.(el);
   $("#toc").insertAdjacentHTML("beforeend", `<li><a href="#${id}"><span>${String(i + 1).padStart(2, "0")}</span>${u.name}</a></li>`);
 });
