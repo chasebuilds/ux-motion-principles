@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>UX and Motion Principles</title>
+<meta name="description" content="20 principles of UX and animation, each as a live before and after you can replay, with the CSS or rule to copy. By Chase Builds.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+:root {
+  --wall: #e8dfd3; --wall-2: #f4eee6; --glow: #fffaf3; --blob-1: #e9c9ad; --blob-2: #d9d3c2; --blob-3: #e6c3b8;
+  --ink: #1f1813; --ink-2: rgba(31,24,19,.62); --ink-3: rgba(31,24,19,.36); --hair: rgba(31,24,19,.1);
+  --glass: rgba(255,252,248,.46); --glass-edge: rgba(255,255,255,.7); --stage: linear-gradient(180deg, rgba(255,255,255,.7), rgba(250,244,236,.55)); --card-hi: #fffdfa;
+  --shadow: rgba(60,36,18,.14); --me: #c4572f; --me-soft: rgba(196,87,47,.12); --good: #2f7d5f; --bad: #b2482c; --warn: #b07a2a;
+  --solid: #1f1813; --solid-fg: #faf5ee;
+  --w1: #c4572f; --w2: #e2b07a; --w3: #8a9b7a; --w4: #efe2c9; --w5: #3f4a3c; --w6: #d98c6a;
+  --f-ui: "Onest","Segoe UI",system-ui,sans-serif; --f-num: "Geist Mono",ui-monospace,monospace; --f-serif: "Instrument Serif",Georgia,serif;
+  --r-lg: 22px; --r-md: 14px; --r-pill: 999px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
+  --wall: #171210; --wall-2: #201915; --glow: #3a2618; --blob-1: #4a2a1a; --blob-2: #2a2a22; --blob-3: #3a201c;
+  --ink: #f3ebe1; --ink-2: rgba(243,235,225,.64); --ink-3: rgba(243,235,225,.34); --hair: rgba(243,235,225,.1);
+  --glass: rgba(30,23,19,.5); --glass-edge: rgba(255,255,255,.08); --stage: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); --card-hi: #2a211b;
+  --shadow: rgba(0,0,0,.5); --me: #e9825a; --me-soft: rgba(233,130,90,.14); --good: #6fc59f; --bad: #ef8a6c; --warn: #e6b464;
+  --solid: #f3ebe1; --solid-fg: #1a1410; --w4: #4a3f33; --w5: #b9c4a8; color-scheme: dark } }
+:root[data-theme=dark] {
+  --wall: #171210; --wall-2: #201915; --glow: #3a2618; --blob-1: #4a2a1a; --blob-2: #2a2a22; --blob-3: #3a201c;
+  --ink: #f3ebe1; --ink-2: rgba(243,235,225,.64); --ink-3: rgba(243,235,225,.34); --hair: rgba(243,235,225,.1);
+  --glass: rgba(30,23,19,.5); --glass-edge: rgba(255,255,255,.08); --stage: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02)); --card-hi: #2a211b;
+  --shadow: rgba(0,0,0,.5); --me: #e9825a; --me-soft: rgba(233,130,90,.14); --good: #6fc59f; --bad: #ef8a6c; --warn: #e6b464;
+  --solid: #f3ebe1; --solid-fg: #1a1410; --w4: #4a3f33; --w5: #b9c4a8; color-scheme: dark }
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px }
+body { margin: 0; background: var(--wall); color: var(--ink); font: 14px/1.6 var(--f-ui); -webkit-font-smoothing: antialiased; overflow-x: hidden }
+button { font: inherit; color: inherit }
+a { color: inherit }
+.room { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(80% 60% at 50% -10%, var(--glow), transparent 70%), linear-gradient(180deg, var(--wall-2), var(--wall)) }
+.room i { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55 }
+.room i:nth-child(1) { left: -12%; top: 6%; width: 44vmax; height: 44vmax; background: var(--blob-1) }
+.room i:nth-child(2) { right: -16%; top: 42%; width: 48vmax; height: 48vmax; background: var(--blob-2) }
+.room i:nth-child(3) { left: 28%; bottom: -30%; width: 38vmax; height: 38vmax; background: var(--blob-3); opacity: .4 }
+.room::after { content: ""; position: absolute; inset: 0; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.glass { background: var(--glass); -webkit-backdrop-filter: blur(30px) saturate(140%); backdrop-filter: blur(30px) saturate(140%); border: 1px solid var(--glass-edge); box-shadow: 0 1px 0 rgba(255,255,255,.35) inset, 0 24px 60px -30px var(--shadow) }
+.app { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 14px max(18px, env(safe-area-inset-right)) 48px max(18px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 18px }
+.bar { position: sticky; top: 14px; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; border-radius: var(--r-pill) }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font-weight: 600; font-size: 13.5px; margin-right: auto }
+.brand b { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--solid); color: var(--solid-fg); font-size: 10.5px; letter-spacing: .02em }
+.chips { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none }
+.chips::-webkit-scrollbar { display: none }
+.chip { flex: none; border: 0; cursor: pointer; padding: 7px 13px; border-radius: var(--r-pill); background: transparent; font-weight: 500; font-size: 13px; color: var(--ink-2); transition: background .2s, color .2s }
+.chip:hover { color: var(--ink) }
+.chip[aria-pressed=true] { background: var(--solid); color: var(--solid-fg) }
+.hero { border-radius: var(--r-lg); padding: clamp(28px, 6vw, 72px) clamp(22px, 6vw, 72px) clamp(26px, 5vw, 56px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: end }
+.eyebrow { font: 500 11px var(--f-num); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3) }
+.hero h1 { margin: 14px 0 0; font: 400 clamp(46px, 7.4vw, 96px)/.92 var(--f-serif); letter-spacing: -.015em }
+.hero h1 em { color: var(--me) }
+.hero p { margin: 20px 0 0; max-width: 46ch; color: var(--ink-2); font-size: clamp(15px, 1.6vw, 16.5px) }
+.toc { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 28px; font-size: 13px }
+.toc li { break-inside: avoid; border-top: 1px solid var(--hair) }
+.toc a { display: flex; gap: 10px; padding: 7px 0; text-decoration: none; color: var(--ink-2); transition: color .2s }
+.toc a:hover { color: var(--ink) }
+.toc span { font: 11px/1.9 var(--f-num); color: var(--ink-3); min-width: 18px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 18px }
+.p { border-radius: var(--r-lg); padding: 22px; display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 90px }
+.p header { display: flex; align-items: center; gap: 10px }
+.p .n { font: 500 11px var(--f-num); color: var(--ink-3); letter-spacing: .04em }
+.p .tag { margin-left: auto; font: 500 10.5px var(--f-num); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); padding: 4px 9px; border: 1px solid var(--hair); border-radius: var(--r-pill) }
+.p h2 { margin: -4px 0 0; font: 400 30px/1.05 var(--f-serif); letter-spacing: -.01em }
+.p .what { margin: 0; color: var(--ink-2); min-height: 4.8em }
+.demo { position: relative; height: 230px; border-radius: var(--r-md); background: var(--stage); border: 1px solid var(--glass-edge); box-shadow: 0 1px 2px rgba(0,0,0,.03) inset; padding: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; overflow: hidden }
+.rules { display: grid; gap: 10px; font-size: 13px; padding-top: 4px; border-top: 1px solid var(--hair) }
+.rules div { display: grid; grid-template-columns: 58px 1fr; gap: 8px; color: var(--ink-2); padding-top: 10px }
+.rules div + div { padding-top: 0 }
+.rules b { font: 500 10.5px/2 var(--f-num); letter-spacing: .1em; text-transform: uppercase }
+.rules .ok b { color: var(--good) } .rules .no b { color: var(--bad) }
+.btn { border: 0; cursor: pointer; padding: 9px 18px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); font-weight: 500; font-size: 13px; letter-spacing: .01em; box-shadow: 0 6px 16px -8px var(--shadow); transition: transform .15s, opacity .2s }
+.btn:hover { opacity: .9 }
+.btn:active { transform: scale(.97) }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3) }
+.btn.go { background: var(--me); color: #fff }
+.row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center }
+.big { font: 500 36px/1 var(--f-num); letter-spacing: -.05em }
+.small { font-size: 12px; color: var(--ink-2) }
+.label { font: 500 10.5px var(--f-num); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3) }
+.serif { font: 400 28px/1.1 var(--f-serif) }
+.num { font-family: var(--f-num); font-variant-numeric: tabular-nums }
+.seg { display: inline-flex; padding: 3px; border-radius: var(--r-pill); background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); gap: 2px }
+.seg button { border: 0; cursor: pointer; background: transparent; padding: 6px 13px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500; color: var(--ink-2); transition: .2s }
+.seg button[aria-pressed=true] { background: var(--solid); color: var(--solid-fg) }
+svg.ic { display: block }
+.wheel { width: 132px; height: 132px; border-radius: 50%; background: conic-gradient(var(--w1) 0 45deg, var(--w4) 0 90deg, var(--w3) 0 135deg, var(--w2) 0 180deg, var(--w5) 0 225deg, var(--w4) 0 270deg, var(--w6) 0 315deg, var(--w2) 0); box-shadow: 0 0 0 5px var(--card-hi), 0 0 0 6px var(--hair), 0 18px 30px -16px var(--shadow); transition: transform 2.4s cubic-bezier(.15,.85,.2,1); position: relative }
+.wheel::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: var(--card-hi); box-shadow: 0 0 0 1px var(--hair) }
+.pin { position: absolute; top: -9px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border: 8px solid transparent; border-top: 13px solid var(--ink); z-index: 2 }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100% }
+.plan { border-radius: 12px; padding: 11px 6px; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); font-size: 11.5px; color: var(--ink-2); transition: opacity .3s, transform .3s }
+.plan b { display: block; font: 500 18px var(--f-num); color: var(--ink); letter-spacing: -.03em; margin: 2px 0 }
+.plan.hot { box-shadow: inset 0 0 0 1.5px var(--me); background: var(--me-soft) }
+.plan s { color: var(--ink-3) }
+.plan.gone { opacity: .22; transform: scale(.94) }
+.gift { border: 0; background: none; cursor: pointer; padding: 0; transition: transform .4s cubic-bezier(.2,.9,.3,1.3) }
+.gift .lid { transition: transform .4s cubic-bezier(.2,.9,.3,1.3); transform-origin: 50% 100% }
+.gift.open .lid { transform: translateY(-10px) rotate(-12deg) }
+.pop { opacity: 0; transform: translateY(6px); transition: .4s }
+.pop.on { opacity: 1; transform: none }
+.mug { width: 80px; height: 86px; border-radius: 8px 8px 20px 20px; position: relative; transition: background .25s; box-shadow: inset -10px 0 0 rgba(0,0,0,.08) }
+.mug::after { content: ""; position: absolute; right: -21px; top: 20px; width: 24px; height: 34px; border: 7px solid; border-color: inherit; border-left: 0; border-radius: 0 16px 16px 0 }
+.dot { width: 22px; height: 22px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,.1); cursor: pointer; padding: 0 }
+.dot[aria-pressed=true] { outline: 1.5px solid var(--ink); outline-offset: 3px }
+.steps { display: grid; gap: 6px; width: 100%; text-align: left }
+.step { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); border: 0; cursor: pointer; text-align: left; font-size: 13px }
+.step i { width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); flex: none; font-style: normal; display: grid; place-items: center; font-size: 10px; color: #fff; transition: .2s }
+.step.done { color: var(--ink-2) }
+.step.done i { background: var(--good); box-shadow: none }
+.step:disabled { opacity: .4; cursor: default }
+.stamps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.stamp { width: 28px; height: 28px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--ink-3); display: grid; place-items: center; transition: .25s }
+.stamp.on { background: var(--me); box-shadow: none }
+.stamp.on::after { content: ""; width: 9px; height: 5px; border: 2px solid #fff; border-top: 0; border-right: 0; transform: translateY(-1px) rotate(-45deg) }
+.bar2 { width: 100%; height: 6px; border-radius: 6px; background: var(--hair); overflow: hidden }
+.bar2 i { display: block; height: 100%; background: var(--me); border-radius: 6px; transition: width .4s }
+.blur { filter: blur(6px); transition: filter .5s; user-select: none; max-width: 28ch }
+.blur.show { filter: none }
+.notif { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; background: var(--card-hi); box-shadow: 0 0 0 1px var(--hair), 0 14px 28px -16px var(--shadow); transform: translateY(-140%); opacity: 0; transition: .5s cubic-bezier(.2,.9,.3,1.2); position: absolute; top: 12px; left: 12px; right: 12px }
+.notif.on { transform: none; opacity: 1 }
+.notif b { display: block; font-size: 13px; font-weight: 600 }
+.app-ic { width: 30px; height: 30px; border-radius: 8px; background: var(--good); display: grid; place-items: center; color: #fff; flex: none }
+select { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 10px; border: 0; box-shadow: inset 0 0 0 1px var(--hair); background: var(--card-hi); color: var(--ink) }
+.plant { transition: transform .6s, filter .6s }
+.meter { width: 64%; height: 6px; border-radius: 6px; background: var(--hair); overflow: hidden }
+.meter i { display: block; height: 100%; transition: width .3s, background .3s }
+.tier { display: flex; gap: 6px; justify-content: center }
+.tier span { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: var(--r-pill); font-size: 12px; font-weight: 500; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); opacity: .45; transition: .3s }
+.tier span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor }
+.tier span.on { opacity: 1; box-shadow: inset 0 0 0 1.5px currentColor }
+.rate { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; width: 100%; text-align: left }
+.rate .big { font: 400 56px/1 var(--f-serif); letter-spacing: -.02em }
+.lines { display: grid; gap: 5px }
+.lines div { display: grid; grid-template-columns: 12px 1fr; gap: 8px; align-items: center; font: 10px var(--f-num); color: var(--ink-3) }
+.share { width: 100%; max-width: 260px; padding: 16px; border-radius: 16px; background: linear-gradient(140deg, #2b1d15, #5a2f1d 60%, #c4572f); color: #fbf3ea; text-align: left; box-shadow: 0 18px 30px -18px rgba(60,30,10,.6) }
+.share b { display: block; font: 400 34px/1.05 var(--f-serif); margin: 6px 0 2px }
+.toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; z-index: 20; padding: 10px 18px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); font-weight: 500; font-size: 13px; transition: .25s; pointer-events: none; box-shadow: 0 12px 30px -12px var(--shadow) }
+.toast.on { opacity: 1; transform: translate(-50%, 0) }
+footer { border-radius: var(--r-lg); padding: 18px 24px; color: var(--ink-2); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between }
+.theme { border: 0; cursor: pointer; width: 32px; height: 32px; border-radius: 50%; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); flex: none; display: grid; place-items: center }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); align-items: start } }
+@media (max-width: 640px) {
+  .bar { border-radius: 22px; flex-wrap: wrap; padding: 8px }
+  .chips { order: 3; width: 100% }
+  .p { padding: 18px }
+  .p .what { min-height: 0 }
+  .toc { columns: 1 }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important } }
+</style>
+
+<style>
+.p .what { min-height: 0 }
+.p header .tag { margin-left: auto }
+.ba { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.stage { position: relative; height: 150px; border-radius: var(--r-md); background: var(--stage); border: 1px solid var(--glass-edge); overflow: hidden; display: grid; place-items: center }
+.stage::before { position: absolute; top: 8px; left: 10px; font: 500 10px var(--f-num); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3) }
+.stage.before::before { content: "Before" } .stage.after::before { content: "After"; color: var(--me) }
+.stage .cap { position: absolute; bottom: 8px; left: 10px; right: 10px; font: 10.5px var(--f-num); color: var(--ink-3); text-align: center }
+.rowbtn { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap }
+.rule { font: 11.5px/1.5 var(--f-num); color: var(--ink-2); padding: 8px 10px; border-radius: 10px; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); flex: 1; min-width: 0 }
+.ball { width: 26px; height: 26px; border-radius: 50%; background: var(--me) }
+.chip2 { width: 34px; height: 22px; border-radius: 7px; background: var(--w3) }
+.mini { padding: 7px 14px; border-radius: var(--r-pill); background: var(--solid); color: var(--solid-fg); font-size: 12px; font-weight: 500; border: 0; display: inline-flex; gap: 6px; align-items: center; cursor: pointer }
+.mini.flat { background: var(--card-hi); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-3); border-radius: 4px; font-weight: 400 }
+.field { width: 120px; height: 28px; border-radius: 8px; background: var(--card-hi); box-shadow: inset 0 0 0 1px var(--hair); font: 11px/28px var(--f-num); padding: 0 8px; text-align: left; color: var(--ink-2) }
+.tiles { display: grid; grid-template-columns: repeat(2, 34px); gap: 6px }
+.tiles i { width: 34px; height: 26px; border-radius: 7px; background: var(--w2); transition: .3s }
+.track { position: absolute; left: 14px; right: 14px; top: 50%; height: 1px; background: var(--hair) }
+.mover { position: absolute; left: 14px; top: calc(50% - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--me) }
+.sparkle { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: var(--me); opacity: 0 }
+.menu { width: 120px; border-radius: 10px; background: var(--card-hi); box-shadow: 0 0 0 1px var(--hair), 0 10px 20px -12px var(--shadow); padding: 4px; font-size: 10.5px; text-align: left }
+.menu div { padding: 4px 6px; border-radius: 6px } .menu div:first-child { background: var(--me-soft) }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; width: 128px } .opts i { height: 14px; border-radius: 4px; background: var(--w4); box-shadow: inset 0 0 0 1px var(--hair) }
+.target { border: 0; padding: 0; cursor: pointer; background: none; position: absolute; display: grid; place-items: center }
+.target b { display: block; border-radius: 50%; background: var(--me) }
+.hit { position: absolute; inset: 0; border-radius: 50%; outline: 1px dashed var(--ink-3) }
+.spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: rot .7s linear infinite }
+@keyframes rot { to { transform: rotate(360deg) } }
+/* animations, played by adding .play to the stage */
+@keyframes squash { 0% { transform: translateY(-46px) } 55% { transform: translateY(18px) scale(.86, 1.14) } 66% { transform: translateY(24px) scale(1.3, .7) } 80% { transform: translateY(8px) scale(.95, 1.05) } 100% { transform: translateY(18px) } }
+@keyframes drop { 0% { transform: translateY(-46px) } 55%, 100% { transform: translateY(24px) } }
+.play .sq-a { animation: squash .9s cubic-bezier(.4,0,.6,1) both } .play .sq-b { animation: drop .9s linear both }
+@keyframes fly { to { transform: translateX(64px) } }
+@keyframes windfly { 0% { transform: none } 30% { transform: translateX(-14px) rotate(-8deg) } 100% { transform: translateX(64px) } }
+.play .an-b { animation: fly .6s ease-in both } .play .an-a { animation: windfly .8s cubic-bezier(.5,-.4,.3,1) both }
+.play .st-a i:not(:first-child) { opacity: .25; transform: scale(.92) } .play .st-a i:first-child { transform: scale(1.12); background: var(--me) }
+@keyframes keys { 0% { transform: translate(-50px, 20px) } 50% { transform: translate(0, -24px) } 100% { transform: translate(50px, 20px) } }
+.play .po-b { animation: keys 1.2s steps(2, jump-none) both } .play .po-a { animation: keys 1.2s ease-in-out both }
+@keyframes panel { from { transform: translateX(-90px) } to { transform: none } }
+@keyframes over { 0% { transform: translateX(-90px) } 60% { transform: translateX(10px) } 80% { transform: translateX(-4px) } 100% { transform: none } }
+.play .ft-b * { animation: panel .5s ease-out both } .play .ft-a .p1 { animation: panel .5s ease-out both } .play .ft-a .p2 { animation: over .7s .06s ease-out both } .play .ft-a .p3 { animation: over .8s .12s ease-out both }
+@keyframes slide { to { left: calc(100% - 32px) } }
+.play .sl-b { animation: slide 1.2s linear both } .play .sl-a { animation: slide 1.2s cubic-bezier(.65,0,.35,1) both }
+@keyframes arcx { to { transform: translateX(110px) } } @keyframes arcy { 50% { transform: translateY(-50px) } 100% { transform: translateY(0) } }
+@keyframes liney { to { transform: translateY(0) } }
+.arc { position: absolute; left: 14px; bottom: 30px } .arc .ball { width: 16px; height: 16px }
+.play .ar-b { animation: arcx .9s ease-in-out both } .play .ar-b .ball { animation: none }
+.play .ar-a { animation: arcx .9s linear both } .play .ar-a .ball { animation: arcy .9s ease-in-out both }
+@keyframes spark { 0% { opacity: 1; transform: translate(0,0) scale(1) } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(.4) } }
+.play .sa-a .sparkle { animation: spark .6s ease-out both }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0 } to { transform: none; opacity: 1 } }
+.play .tm-b { animation: pop .9s ease both } .play .tm-a { animation: pop .18s cubic-bezier(.2,.9,.3,1.3) both }
+@keyframes shake { 20%, 60% { transform: translateX(-8px) } 40%, 80% { transform: translateX(8px) } }
+.play .ex-a { animation: shake .4s both; box-shadow: inset 0 0 0 1.5px var(--bad) } .play .ex-b { box-shadow: inset 0 0 0 1px rgba(200,69,44,.35) }
+.card3 { width: 76px; height: 50px; border-radius: 8px; background: linear-gradient(135deg, #2a211b, #5a3a28); box-shadow: 0 8px 14px -8px rgba(0,0,0,.5); transition: transform .2s }
+.persp { perspective: 400px }
+@keyframes drift { 0% { transform: translateY(-40px); opacity: 0 } 100% { transform: none; opacity: 1 } }
+.play .fq-b { animation: drift .35s ease-out both }
+.ok { color: var(--good) } .bad { color: var(--bad) }
+@media (max-width: 420px) { .stage { height: 140px } .opts { width: 110px } .stage .num { font-size: 11px !important } }
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+  <header class="bar glass">
+    <a class="brand" href="https://chasebuilds.github.io"><b>CB</b><span>Chase Builds</span></a>
+    <nav class="chips" id="chips" aria-label="Filter principles"></nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch light or dark"><svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 1a6 6 0 0 1 0 12z" fill="currentColor"/></svg></button>
+  </header>
+
+  <section class="hero glass">
+    <div>
+      <div class="eyebrow">UX and motion, 20 entries</div>
+      <h1>Small moves that make an interface <em>feel right</em></h1>
+      <p>Twelve animation principles and eight laws of UX, each as a live before and after. Press replay to watch the difference, then copy the rule or the CSS. Credit for the ideas goes to Disney's animators, Jon Yablonski's Laws of UX, Raphael Salaja and Emil Kowalski.</p>
+    </div>
+    <ol class="toc" id="toc"></ol>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <footer class="glass">
+    <span>Made by <a href="https://chasebuilds.github.io">Chase Builds</a>. Plain HTML and CSS, no libraries. Turn on reduced motion and the animations step aside.</span>
+    <a href="https://github.com/chasebuilds/ux-motion-principles">Code on GitHub</a>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const toast = (t) => { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("on"), 1500); };
+const CHECK = '<svg width="12" height="12" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const sparks = Array.from({ length: 8 }, (_, i) => { const a = i / 8 * 6.283; return `<i class="sparkle" style="--x:${Math.cos(a) * 46}px;--y:${Math.sin(a) * 26}px;left:calc(50% - 2px);top:calc(50% - 2px)"></i>`; }).join("");
+
+// g: Motion or UX. b/a: before and after stage html. play: replay restarts CSS animations; wire(): optional interactive setup.
+const U = [
+  { name: "Squash and stretch", g: "Motion", what: "Things squish on impact and stretch in motion. It gives them weight.",
+    b: `<div class="ball sq-b"></div>`, a: `<div class="ball sq-a"></div>`, play: 1, rule: "transform: scale(1.3, .7) on impact, then settle" },
+  { name: "Anticipation", g: "Motion", what: "A small pull back before the big move, so people see it coming.",
+    b: `<svg class="an-b" width="28" height="28" viewBox="0 0 24 24"><path d="M2 12l20-9-6 18-4-7z" fill="var(--ink)"/></svg>`, a: `<svg class="an-a" width="28" height="28" viewBox="0 0 24 24"><path d="M2 12l20-9-6 18-4-7z" fill="var(--ink)"/></svg>`, play: 1, rule: "cubic-bezier(.5, -.4, .3, 1)  /* the negative value is the wind-up */" },
+  { name: "Staging", g: "Motion", what: "Direct the eye to one thing at a time.",
+    b: `<div class="tiles"><i></i><i></i><i></i><i></i></div>`, a: `<div class="tiles st-a"><i></i><i></i><i></i><i></i></div>`, play: 1, rule: "Dim and shrink the rest; lift the one that matters" },
+  { name: "Pose to pose", g: "Motion", what: "Set the key poses and let the browser fill in the frames between.",
+    b: `<div class="ball po-b"></div><span class="cap">jumps between keys</span>`, a: `<div class="ball po-a"></div><span class="cap">browser fills the frames</span>`, play: 1, rule: "@keyframes with 0%, 50%, 100% and an easing" },
+  { name: "Follow through", g: "Motion", what: "Parts keep moving after the main body stops, then settle.",
+    b: `<div class="ft-b" style="display:grid;gap:5px"><div class="field p1"></div><div class="field p2"></div><div class="field p3"></div></div>`, a: `<div class="ft-a" style="display:grid;gap:5px"><div class="field p1"></div><div class="field p2"></div><div class="field p3"></div></div>`, play: 1, rule: "Stagger children by 60ms and let them overshoot a little" },
+  { name: "Slow in and slow out", g: "Motion", what: "Speed up and slow down. Real things never move at one constant speed.",
+    b: `<div class="track"></div><div class="mover sl-b"></div><span class="cap">linear</span>`, a: `<div class="track"></div><div class="mover sl-a"></div><span class="cap">ease-in-out</span>`, play: 1, rule: "transition-timing-function: cubic-bezier(.65, 0, .35, 1)" },
+  { name: "Moving in arcs", g: "Motion", what: "Move along curves, not straight lines.",
+    b: `<div class="arc ar-b"><div class="ball"></div></div><span class="cap">straight line</span>`, a: `<div class="arc ar-a"><div class="ball"></div></div><span class="cap">x and y on different easings</span>`, play: 1, rule: "Animate x linearly and y with ease-in-out to bend the path" },
+  { name: "Secondary action", g: "Motion", what: "A small flourish that backs up the main action.",
+    b: `<span class="mini">${CHECK} Saved</span>`, a: `<span class="mini sa-a" style="position:relative">${CHECK} Saved${sparks}</span>`, play: 1, rule: "A 600ms burst behind the main change, never instead of it" },
+  { name: "Snappy timing", g: "Motion", what: "Duration sets the feel. Keep UI animations under 300ms.",
+    b: `<span class="mini tm-b">Menu</span><span class="cap">900ms</span>`, a: `<span class="mini tm-a">Menu</span><span class="cap">180ms</span>`, play: 1, rule: "UI: 150 to 300ms. Big page moves: up to 500ms." },
+  { name: "Exaggerated feedback", g: "Motion", what: "Push it past real so the moment lands.",
+    b: `<div class="field ex-b">••••••••</div><span class="cap">a faint red edge</span>`, a: `<div class="field ex-a">••••••••</div><span class="cap">a shake you can't miss</span>`, play: 1, rule: "Wrong password: 400ms shake plus a clear message" },
+  { name: "Solid drawing", g: "Motion", what: "Give flat things depth and volume.",
+    b: `<div class="card3"></div><span class="cap">perspective: none</span>`, a: `<div class="persp"><div class="card3" data-tilt></div></div><span class="cap">move over it</span>`,
+    wire(el) { const c = $("[data-tilt]", el), s = c.closest(".stage"); s.addEventListener("pointermove", (e) => { const r = s.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; c.style.transform = `rotateY(${x * 40}deg) rotateX(${-y * 30}deg)`; }); s.addEventListener("pointerleave", () => c.style.transform = "rotateY(-18deg) rotateX(8deg)"); c.style.transform = "rotateY(-18deg) rotateX(8deg)"; },
+    rule: "perspective: 700px; transform: rotateY(-18deg)" },
+  { name: "Appeal", g: "Motion", what: "The sum of every detail, done with care.",
+    b: `<button class="mini flat" type="button">Done</button>`, a: `<button class="mini" type="button" style="box-shadow:0 6px 14px -6px var(--shadow)">${CHECK} Done</button>`, rule: "Real radius, an icon, a shadow, a hover state. Every one." },
+  { name: "Fitts's law", g: "UX", what: "Bigger, closer targets are faster to hit.",
+    b: `<button class="target" style="right:12px;top:12px;width:14px;height:14px" data-hit aria-label="Small far target"><b style="width:14px;height:14px"></b></button><span class="cap" data-c>tap the dot</span>`,
+    a: `<button class="target" style="left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px" data-hit aria-label="Big near target"><b style="width:44px;height:44px"></b></button><span class="cap" data-c>tap the dot</span>`,
+    wire(el) { el.querySelectorAll(".stage").forEach((s) => { const t0 = { v: performance.now() }; s.addEventListener("pointerenter", () => t0.v = performance.now()); $("[data-hit]", s).onclick = () => { $("[data-c]", s).textContent = `${Math.round(performance.now() - t0.v)} ms from entering`; }; }); },
+    rule: "Primary actions big and near the thumb or cursor" },
+  { name: "Bigger hit areas", g: "UX", what: "The clickable area can be bigger than it looks.",
+    b: `<button class="target" style="width:20px;height:20px" data-h aria-label="Like, small hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit" hidden></span></button><span class="cap">hit area 20 x 20</span>`,
+    a: `<button class="target" style="width:48px;height:48px" data-h aria-label="Like, big hit area"><b style="width:20px;height:20px;background:var(--ink)"></b><span class="hit" hidden></span></button><span class="cap">hit area 48 x 48</span>`,
+    wire(el) { el.querySelectorAll("[data-h]").forEach((b) => { b.onpointerenter = () => $(".hit", b).hidden = false; b.onpointerleave = () => $(".hit", b).hidden = true; b.onclick = () => toast("Hit"); }); },
+    rule: "Icon 20px, padding to 44px or more. ::before { inset: -12px }" },
+  { name: "Hick's law", g: "UX", what: "More choices mean slower decisions.",
+    b: `<div class="opts">${"<i></i>".repeat(16)}</div><span class="cap">16 choices at once</span>`, a: `<div class="menu"><div>Recommended</div><div>Basic</div><div>More options</div></div><span class="cap">3, the rest tucked away</span>`, rule: "Show the likely choice first; hide the rest behind one step" },
+  { name: "Miller's law", g: "UX", what: "We hold about 7 things in mind at once, so chunk information.",
+    b: `<div class="num" style="font-size:13px;letter-spacing:.02em">4532015112830366</div>`, a: `<div class="num" style="font-size:13px;letter-spacing:.02em">4532 0151 1283 0366</div>`, rule: "Group long numbers in 3s or 4s; split long forms into steps" },
+  { name: "Doherty threshold", g: "UX", what: "Respond within 400ms or it feels slow.",
+    b: `<button class="mini" type="button" data-slow>Save</button><span class="cap">answers in 2,000ms</span>`, a: `<button class="mini" type="button" data-fast>Save</button><span class="cap">answers in 100ms</span>`,
+    wire(el) { const go = (b, ms) => { b.innerHTML = '<span class="spin"></span>'; setTimeout(() => { b.innerHTML = `${CHECK} Saved`; setTimeout(() => b.textContent = "Save", 1200); }, ms); }; $("[data-slow]", el).onclick = (e) => go(e.currentTarget, 2000); $("[data-fast]", el).onclick = (e) => go(e.currentTarget, 100); },
+    rule: "Show the result right away (optimistic UI), sync after" },
+  { name: "Postel's law", g: "UX", what: "Accept messy input, give back clean output.",
+    b: `<div style="display:grid;gap:6px;justify-items:center"><input class="field" data-strict value="15 jan 2026" aria-label="Date, strict"><span class="cap" style="position:static" data-o></span></div>`,
+    a: `<div style="display:grid;gap:6px;justify-items:center"><input class="field" data-loose value="15 jan 2026" aria-label="Date, forgiving"><span class="cap" style="position:static" data-o></span></div>`,
+    wire(el) { const st = $("[data-strict]", el), lo = $("[data-loose]", el);
+      const strict = () => { const ok = /^\d{4}-\d{2}-\d{2}$/.test(st.value); st.nextElementSibling.innerHTML = ok ? '<span class="ok">ok</span>' : '<span class="bad">Use YYYY-MM-DD</span>'; };
+      const loose = () => { const d = new Date(lo.value.replace(/(\d+)(st|nd|rd|th)/, "$1")); lo.nextElementSibling.innerHTML = isNaN(d) ? '<span class="bad">Try "Jan 15"</span>' : `<span class="ok">${d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" })}</span>`; };
+      st.oninput = strict; lo.oninput = loose; strict(); loose(); },
+    rule: "Parse many formats, show one clear format back" },
+  { name: "Jakob's law", g: "UX", what: "People expect your app to work like the apps they already use.",
+    b: `<div style="display:flex;gap:8px;align-items:center;font-size:12px"><span style="width:28px;height:16px;border-radius:3px;background:var(--w4);box-shadow:inset 0 0 0 1px var(--ink-3)"></span>Notifications: <b>ENABLED</b></div>`,
+    a: `<div style="display:flex;gap:8px;align-items:center;font-size:12px">Notifications<span style="width:34px;height:20px;border-radius:999px;background:var(--good);position:relative"><i style="position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff"></i></span></div>`, rule: "Use the switch, the cart top right, the logo that goes home" },
+  { name: "Frequency of use", g: "UX", what: "The more often something is used, the less it should animate.",
+    b: `<div class="menu fq-b"><div>New file</div><div>Open recent</div><div>Settings</div></div><span class="cap">slides in every time</span>`, a: `<div class="menu"><div>New file</div><div>Open recent</div><div>Settings</div></div><span class="cap">just appears</span>`, play: 1, rule: "Command menus and shortcuts: no animation. Rare moments: celebrate." },
+];
+
+const grid = $("#grid");
+U.forEach((u, i) => {
+  const id = "u-" + u.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const el = document.createElement("article");
+  el.className = "p glass"; el.id = id; el.dataset.g = u.g;
+  el.innerHTML = `<header><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="tag">${u.g}</span></header><h2>${u.name}</h2><p class="what">${u.what}</p>
+    <div class="ba"><div class="stage before">${u.b}</div><div class="stage after">${u.a}</div></div>
+    <div class="rowbtn"><code class="rule">${u.rule}</code>${u.play ? '<button class="btn sm" type="button" data-r>Replay</button>' : ""}</div>`;
+  grid.append(el);
+  if (u.play) { const go = () => el.querySelectorAll(".stage").forEach((s) => { s.classList.remove("play"); void s.offsetWidth; s.classList.add("play"); }); $("[data-r]", el).onclick = go; new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { go(); o.disconnect(); } }, { threshold: .6 }).observe(el); }
+  u.wire?.(el);
+  $("#toc").insertAdjacentHTML("beforeend", `<li><a href="#${id}"><span>${String(i + 1).padStart(2, "0")}</span>${u.name}</a></li>`);
+});
+const chips = $("#chips");
+["All", "Motion", "UX"].forEach((g) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.textContent = g; b.setAttribute("aria-pressed", g === "All");
+  b.onclick = () => { chips.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", x === b)); grid.querySelectorAll(".p").forEach((c) => c.hidden = g !== "All" && c.dataset.g !== g); };
+  chips.append(b);
+});
+$("#theme").onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("ux-theme", r.dataset.theme); } catch {}
+};
+try { const t = localStorage.getItem("ux-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+</script>
+</body>
+</html>
